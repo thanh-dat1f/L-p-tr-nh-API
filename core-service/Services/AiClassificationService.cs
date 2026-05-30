@@ -88,6 +88,7 @@ JSON Output:";
                     return result ?? new AnalysisResult { Intent = "parse_error", Sentiment = "neutral" };
                 }
             }
+            // Khắc phục giới hạn quá tải hoặc lỗi API 429 bằng cơ chế Fallback tự phục hồi
             catch (Exception ex)
             {
                 _logger.LogWarning("⚠️ Gemini API error or quota exhausted: {Message}. Falling back to default analysis response.", ex.Message);
