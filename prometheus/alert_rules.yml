@@ -1,0 +1,29 @@
+groups:
+  - name: kafka_dead_letter_alerts
+    rules:
+      - alert: DeadLetterQueueMessageReceived
+        expr: kafka_topic_partition_current_offset{topic="dead_letter"} > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Dead Letter Queue has new messages"
+          description: "Topic dead_letter has {{ $value }} messages. A failed command exceeded max retries and needs manual intervention."
+
+      - alert: DeadLetterQueueGrowing
+        expr: increase(kafka_topic_partition_current_offset{topic="dead_letter"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Dead Letter Queue is growing"
+          description: "New messages entering dead_letter topic in the last 5 minutes. Check retry-service and backend-api logs."
+
+      - alert: ConsumerLagHigh
+        expr: kafka_consumergroup_lag_sum > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High consumer lag detected"
+          description: "Consumer group {{ $labels.consumergroup }} has lag of {{ $value }} on topic {{ $labels.topic }}."
